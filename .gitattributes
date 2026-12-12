@@ -1,0 +1,3 @@
+# Language stats: pages/static is the SmartAdmin theme (its demo pages,
+# scripts, fonts and images), not code of this app.
+pages/static/** linguist-vendored
