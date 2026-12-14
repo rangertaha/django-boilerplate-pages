@@ -2,6 +2,7 @@
 
 from django.contrib import admin as django_admin
 from django.contrib.auth.models import User
+from django.template.loader import render_to_string
 from django.test import TestCase
 from django.urls import reverse
 
@@ -361,3 +362,35 @@ class SlugTests(TestCase):
     def test_resave_keeps_own_slug(self):
         page = Page.objects.create(title="Intro", order=1)
         self.assertEqual(unique_slug(page, "Intro"), "intro")
+
+
+class TemplateTests(TestCase):
+    def setUp(self):
+        self.section = Section.objects.create(name="Docs", order=1)
+        self.intro = Page.objects.create(title="Intro", order=1, status=PUBLISHED)
+        self.setup = Page.objects.create(
+            title="Setup", order=1, parent=self.intro, status=PUBLISHED
+        )
+        self.deep = Page.objects.create(
+            title="Deep", order=1, parent=self.setup, status=PUBLISHED
+        )
+        self.section.pages.add(self.intro)
+
+    def test_breadcrumb_links_follow_the_tree(self):
+        response = self.client.get(
+            reverse("child-page", args=["docs", "intro/setup", "deep"])
+        )
+        self.assertContains(response, 'href="/docs/intro"')
+        self.assertContains(response, 'href="/docs/intro/setup"')
+        self.assertNotContains(response, 'href="/docs/setup"')
+
+    def test_no_stray_brace_before_main_panel(self):
+        response = self.client.get(reverse("index"))
+        self.assertNotContains(response, "{<!-- MAIN PANEL -->")
+        self.assertContains(response, "<!-- MAIN PANEL -->")
+
+    def test_external_assets_use_https(self):
+        response = self.client.get(reverse("index"))
+        self.assertNotContains(response, 'src="http://')
+        self.assertNotContains(response, 'href="http://')
+        self.assertNotIn('href="http://', render_to_string("pages/base.html"))
