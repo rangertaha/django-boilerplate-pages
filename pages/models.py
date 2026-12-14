@@ -5,10 +5,12 @@ from django.template.defaultfilters import slugify
 from django.utils.translation import gettext_lazy as _
 from mptt.models import MPTTModel, TreeForeignKey
 
+DRAFT, PUBLISHED, HIDDEN = 0, 1, 2
+
 STATUSES = (
-    (0, _("Draft")),
-    (1, _("Published")),
-    (2, _("Hidden")),
+    (DRAFT, _("Draft")),
+    (PUBLISHED, _("Published")),
+    (HIDDEN, _("Hidden")),
 )
 
 
@@ -34,7 +36,7 @@ class Page(MPTTModel):
     created = models.DateTimeField(_("Created"), auto_now_add=True)
     updated = models.DateTimeField(_("Updated"), auto_now=True)
     active = models.BooleanField(_("Active"), default=True)
-    status = models.IntegerField(_("Status"), choices=STATUSES, default=0)
+    status = models.IntegerField(_("Status"), choices=STATUSES, default=DRAFT)
 
     class MPTTMeta:
         order_insertion_by = ("order",)
