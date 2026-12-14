@@ -10,6 +10,8 @@ class IndexView(TemplateView):
 
 
 class SectionView(DetailView, NavBarMixin):
+    """An active top-level section, looked up by slug."""
+
     model = Section
     template_name = "pages/index.html"
 
@@ -18,6 +20,8 @@ class SectionView(DetailView, NavBarMixin):
 
 
 class PageView(DetailView, PageMixin):
+    """An active, non-draft page, looked up by slug."""
+
     model = Page
     template_name = "pages/index.html"
 

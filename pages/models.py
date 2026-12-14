@@ -15,6 +15,8 @@ STATUSES = (
 
 
 class Page(MPTTModel):
+    """A content page. Pages form a tree through ``parent``."""
+
     order = models.IntegerField(blank=True, null=True)
     title = models.CharField(max_length=512, blank=True, null=True)
     slug = models.SlugField(max_length=512, blank=True, null=True, unique=True)
@@ -55,6 +57,8 @@ class Page(MPTTModel):
 
 
 class Section(MPTTModel):
+    """A navigation section holding pages. Sections form a tree too."""
+
     order = models.IntegerField(blank=True, null=True)
     name = models.CharField(max_length=32)
     slug = models.SlugField(max_length=64, blank=True, unique=True, db_index=True)
