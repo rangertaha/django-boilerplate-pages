@@ -1,15 +1,9 @@
-import logging
-
-from django.template.defaultfilters import slugify
+from django.db import models
 from django.db.models.signals import pre_save
 from django.dispatch import receiver
-from django.db import models
+from django.template.defaultfilters import slugify
 from django.utils.translation import gettext_lazy as _
-
 from mptt.models import MPTTModel, TreeForeignKey
-
-# Get an instance of a logger
-logger = logging.getLogger(__name__)
 
 STATUSES = (
     (0, _("Draft")),
@@ -43,7 +37,7 @@ class Page(MPTTModel):
     status = models.IntegerField(_("Status"), choices=STATUSES, default=0)
 
     class MPTTMeta:
-        order_insertion_by = ["order"]
+        order_insertion_by = ("order",)
 
     class Meta:
         ordering = ("order",)
@@ -83,7 +77,7 @@ class Section(MPTTModel):
     active = models.BooleanField(default=True)
 
     class MPTTMeta:
-        order_insertion_by = ["order"]
+        order_insertion_by = ("order",)
 
     class Meta:
         ordering = ("order",)

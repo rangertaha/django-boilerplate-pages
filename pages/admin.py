@@ -1,13 +1,6 @@
-""" """
-
-import logging
-
 from django.contrib import admin
-from .models import Section, Page
 
-
-# Get an instance of a logger
-logger = logging.getLogger(__name__)
+from .models import Page, Section
 
 
 @admin.register(Section)
@@ -23,7 +16,7 @@ class SectionAdmin(admin.ModelAdmin):
 class PageAdmin(admin.ModelAdmin):
     list_display = ("id", "order", "title", "status")
     search_fields = ("title", "slug", "subtitle", "description", "body")
-    ordering = ["order"]
+    ordering = ("order",)
     list_display_links = ("id",)
     list_editable = ("order", "title", "status")
     list_filter = ("created", "parent", "section__name")

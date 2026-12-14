@@ -1,5 +1,5 @@
 [build-system]
-requires = ["hatchling"]
+requires = ["hatchling>=1.27"]
 build-backend = "hatchling.build"
 
 [project]
@@ -8,7 +8,8 @@ dynamic = ["version"]
 description = "A reusable Django app providing hierarchical Pages and Sections."
 readme = "README.rst"
 requires-python = ">=3.12"
-license = { text = "MIT" }
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [
     { name = "Rangertaha", email = "rangertaha@gmail.com" },
 ]
@@ -16,7 +17,6 @@ keywords = ["django", "pages", "cms", "mptt"]
 classifiers = [
     "Development Status :: 4 - Beta",
     "Intended Audience :: Developers",
-    "License :: OSI Approved :: MIT License",
     "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.12",
@@ -29,21 +29,32 @@ classifiers = [
     "Framework :: Django :: 5.2",
 ]
 dependencies = [
-    "Django>=5.2,<6.0",
-    "django-mptt>=0.18",
+    "Django>=5.2.20,<6.0",
+    "django-mptt>=0.22",
+]
+
+[project.optional-dependencies]
+docs = [
+    "furo>=2025.12.19",
+    "myst-parser>=5.2",
+    "sphinx>=9.1",
 ]
 
 [project.urls]
 Homepage = "https://github.com/rangertaha/django-boilerplate-pages"
+Documentation = "https://rangertaha.github.io/django-boilerplate-pages/"
 Repository = "https://github.com/rangertaha/django-boilerplate-pages"
 Changelog = "https://github.com/rangertaha/django-boilerplate-pages/blob/master/CHANGELOG.md"
 Issues = "https://github.com/rangertaha/django-boilerplate-pages/issues"
 
 [dependency-groups]
 dev = [
-    "coverage>=7",
-    "mypy>=1.14",
-    "ruff>=0.8",
+    "mypy>=2.4",
+    "pip-audit>=2.10",
+    "pytest>=9.2",
+    "pytest-cov>=7.1",
+    "pytest-django>=4.14",
+    "ruff>=0.17",
 ]
 
 [tool.hatch.version]
@@ -55,6 +66,8 @@ packages = ["pages"]
 [tool.hatch.build.targets.sdist]
 include = [
     "/pages",
+    "/tests",
+    "/CHANGELOG.md",
     "/README.rst",
     "/LICENSE",
 ]
@@ -64,16 +77,22 @@ extend-exclude = [
     "pages/migrations",
     "pages/static",
 ]
+target-version = "py312"
 
 [tool.ruff.lint]
-# The app relies on star imports (e.g. ``from .forms import *``); keep them.
-ignore = ["F403", "F405"]
+extend-select = ["B", "I", "UP"]
 
 [tool.mypy]
 files = ["pages"]
 python_version = "3.12"
 ignore_missing_imports = true
 exclude = ["migrations/", "static/"]
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "tests.settings"
+testpaths = ["tests"]
+addopts = "--cov=pages --cov-report=term-missing --cov-fail-under=80"
+filterwarnings = ["error::DeprecationWarning"]
 
 [tool.coverage.run]
 source = ["pages"]

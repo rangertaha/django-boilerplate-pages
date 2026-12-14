@@ -5,8 +5,8 @@ from django.contrib.auth.models import User
 from django.test import TestCase
 from django.urls import reverse
 
-from .admin import PageAdmin, SectionAdmin
-from .models import Page, Section
+from pages.admin import PageAdmin, SectionAdmin
+from pages.models import Page, Section
 
 
 class PageModelTests(TestCase):
