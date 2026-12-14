@@ -6,7 +6,7 @@ build-backend = "hatchling.build"
 name = "django-boilerplate-pages"
 dynamic = ["version"]
 description = "A reusable Django app providing hierarchical Pages and Sections."
-readme = "README.rst"
+readme = "README.md"
 requires-python = ">=3.12"
 license = "MIT"
 license-files = ["LICENSE"]
@@ -68,7 +68,7 @@ include = [
     "/pages",
     "/tests",
     "/CHANGELOG.md",
-    "/README.rst",
+    "/README.md",
     "/LICENSE",
 ]
 
