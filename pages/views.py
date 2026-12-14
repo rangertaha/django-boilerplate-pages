@@ -2,7 +2,7 @@ from django.views.generic.base import TemplateView
 from django.views.generic.detail import DetailView
 
 from .mixins import NavBarMixin, PageMixin
-from .models import Page, Section
+from .models import DRAFT, Page, Section
 
 
 class IndexView(TemplateView):
@@ -24,4 +24,4 @@ class PageView(DetailView, PageMixin):
     def get_queryset(self):
         return self.model.objects.filter(
             active=True, slug=self.kwargs.get("slug", None)
-        )
+        ).exclude(status=DRAFT)

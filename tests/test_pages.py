@@ -6,7 +6,7 @@ from django.test import TestCase
 from django.urls import reverse
 
 from pages.admin import PageAdmin, SectionAdmin
-from pages.models import Page, Section, unique_slug
+from pages.models import DRAFT, HIDDEN, PUBLISHED, Page, Section, unique_slug
 
 
 class PageModelTests(TestCase):
@@ -25,7 +25,7 @@ class PageModelTests(TestCase):
     def test_defaults(self):
         page = Page.objects.create(title="Defaults", order=1)
         self.assertTrue(page.active)
-        self.assertEqual(page.status, 0)  # Draft
+        self.assertEqual(page.status, DRAFT)
         self.assertIsNotNone(page.created)
         self.assertIsNotNone(page.updated)
 
@@ -226,7 +226,7 @@ class SectionViewTests(TestCase):
 class PageViewTests(TestCase):
     def setUp(self):
         self.section = Section.objects.create(name="Docs", order=1)
-        self.page = Page.objects.create(title="Intro", order=1)
+        self.page = Page.objects.create(title="Intro", order=1, status=PUBLISHED)
         self.section.pages.add(self.page)
 
     def test_active_page_renders(self):
@@ -239,8 +239,20 @@ class PageViewTests(TestCase):
         response = self.client.get(reverse("top-page", args=["docs", "intro"]))
         self.assertEqual(response.context["section"], self.section)
 
+    def test_draft_page_returns_404(self):
+        draft = Page.objects.create(title="Draft", order=2, status=DRAFT)
+        self.section.pages.add(draft)
+        response = self.client.get(reverse("top-page", args=["docs", "draft"]))
+        self.assertEqual(response.status_code, 404)
+
+    def test_hidden_page_renders(self):
+        hidden = Page.objects.create(title="Unlisted", order=2, status=HIDDEN)
+        self.section.pages.add(hidden)
+        response = self.client.get(reverse("top-page", args=["docs", "unlisted"]))
+        self.assertEqual(response.status_code, 200)
+
     def test_inactive_page_returns_404(self):
-        Page.objects.create(title="Secret", order=2, active=False)
+        Page.objects.create(title="Secret", order=2, active=False, status=PUBLISHED)
         response = self.client.get(reverse("top-page", args=["docs", "secret"]))
         self.assertEqual(response.status_code, 404)
 
@@ -255,7 +267,9 @@ class PageViewTests(TestCase):
         self.assertEqual(response.status_code, 404)
 
     def test_child_page_url_renders(self):
-        child = Page.objects.create(title="Setup", order=1, parent=self.page)
+        child = Page.objects.create(
+            title="Setup", order=1, parent=self.page, status=PUBLISHED
+        )
         response = self.client.get(
             reverse("child-page", args=["docs", "intro", "setup"])
         )
