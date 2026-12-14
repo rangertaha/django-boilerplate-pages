@@ -86,15 +86,29 @@ class Section(MPTTModel):
         return self.slug
 
 
+def unique_slug(instance, value):
+    """Slugify ``value``, adding ``-2``, ``-3``... if another row has it."""
+    model = type(instance)
+    max_length = model._meta.get_field("slug").max_length
+    base = slugify(value or "")[:max_length] or model._meta.model_name
+    others = model._default_manager.exclude(pk=instance.pk)
+    slug, n = base, 2
+    while others.filter(slug=slug).exists():
+        suffix = f"-{n}"
+        slug = base[: max_length - len(suffix)] + suffix
+        n += 1
+    return slug
+
+
 @receiver(pre_save, sender=Section)
 def slugify_section_name(sender, **kwargs):
     section = kwargs["instance"]
     if not section.slug:
-        section.slug = slugify(section.name)
+        section.slug = unique_slug(section, section.name)
 
 
 @receiver(pre_save, sender=Page)
 def slugify_page_title(sender, **kwargs):
     page = kwargs["instance"]
     if not page.slug:
-        page.slug = slugify(page.title)
+        page.slug = unique_slug(page, page.title)
