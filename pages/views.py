@@ -1,19 +1,8 @@
-""" """
-
-# import the logging library
-import logging
-
 from django.views.generic.base import TemplateView
 from django.views.generic.detail import DetailView
 
-
-from .models import Section, Page
-from .forms import *
-from .signals import *
 from .mixins import NavBarMixin, PageMixin
-
-# Get an instance of a logger
-logger = logging.getLogger(__name__)
+from .models import Page, Section
 
 
 class IndexView(TemplateView):

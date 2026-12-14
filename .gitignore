@@ -19,3 +19,17 @@ media/css/*.r*.css
 # Build artifacts
 dist/
 build/
+
+# Test and tool caches
+.coverage
+coverage.xml
+htmlcov/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+__pycache__/
+
+# Plans
+plans/
+PLAN.md
+*.plan.md
