@@ -5,6 +5,8 @@ from .models import Section
 
 
 class NavBarMixin(ContextMixin):
+    """Adds ``sections``: the active top-level sections."""
+
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context["sections"] = Section.objects.filter(active=True, parent__isnull=True)
@@ -12,6 +14,8 @@ class NavBarMixin(ContextMixin):
 
 
 class MenuMixin(ContextMixin):
+    """Adds ``section`` from the URL, or raises 404 if it is missing or inactive."""
+
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         section = self.kwargs.get("section", None)
@@ -20,4 +24,4 @@ class MenuMixin(ContextMixin):
 
 
 class PageMixin(NavBarMixin, MenuMixin):
-    pass
+    """Adds both ``sections`` and ``section`` to the context."""
