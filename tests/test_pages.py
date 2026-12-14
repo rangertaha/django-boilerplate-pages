@@ -6,7 +6,7 @@ from django.test import TestCase
 from django.urls import reverse
 
 from pages.admin import PageAdmin, SectionAdmin
-from pages.models import Page, Section
+from pages.models import Page, Section, unique_slug
 
 
 class PageModelTests(TestCase):
@@ -301,3 +301,32 @@ class AdminTests(TestCase):
     def test_section_add_form_renders(self):
         response = self.client.get(reverse("admin:pages_section_add"))
         self.assertEqual(response.status_code, 200)
+
+
+class SlugTests(TestCase):
+    def test_duplicate_page_titles_get_unique_slugs(self):
+        first = Page.objects.create(title="Intro", order=1)
+        second = Page.objects.create(title="Intro", order=2)
+        third = Page.objects.create(title="Intro", order=3)
+        self.assertEqual(
+            [first.slug, second.slug, third.slug], ["intro", "intro-2", "intro-3"]
+        )
+
+    def test_duplicate_section_names_get_unique_slugs(self):
+        Section.objects.create(name="Docs", order=1)
+        second = Section.objects.create(name="Docs", order=2)
+        self.assertEqual(second.slug, "docs-2")
+
+    def test_untitled_pages_get_unique_slugs(self):
+        first = Page.objects.create(order=1)
+        second = Page.objects.create(order=2)
+        self.assertEqual([first.slug, second.slug], ["page", "page-2"])
+
+    def test_suffix_fits_max_length(self):
+        Section.objects.create(name="x" * 32, slug="a" * 64, order=1)
+        section = Section(name="y", order=2)
+        self.assertEqual(unique_slug(section, "a" * 70), "a" * 62 + "-2")
+
+    def test_resave_keeps_own_slug(self):
+        page = Page.objects.create(title="Intro", order=1)
+        self.assertEqual(unique_slug(page, "Intro"), "intro")
