@@ -201,6 +201,13 @@ class SectionViewTests(TestCase):
         response = self.client.get(reverse("section", args=["docs"]))
         self.assertIn(self.section, response.context["sections"])
 
+    def test_navbar_skips_inactive_and_child_sections(self):
+        hidden = Section.objects.create(name="Hidden", order=2, active=False)
+        child = Section.objects.create(name="Child", order=1, parent=self.section)
+        response = self.client.get(reverse("section", args=["docs"]))
+        self.assertNotIn(hidden, response.context["sections"])
+        self.assertNotIn(child, response.context["sections"])
+
     def test_inactive_section_returns_404(self):
         Section.objects.create(name="Hidden", order=2, active=False)
         response = self.client.get(reverse("section", args=["hidden"]))
@@ -235,6 +242,16 @@ class PageViewTests(TestCase):
     def test_inactive_page_returns_404(self):
         Page.objects.create(title="Secret", order=2, active=False)
         response = self.client.get(reverse("top-page", args=["docs", "secret"]))
+        self.assertEqual(response.status_code, 404)
+
+    def test_unknown_section_returns_404(self):
+        response = self.client.get(reverse("top-page", args=["missing", "intro"]))
+        self.assertEqual(response.status_code, 404)
+
+    def test_inactive_section_returns_404(self):
+        self.section.active = False
+        self.section.save()
+        response = self.client.get(reverse("top-page", args=["docs", "intro"]))
         self.assertEqual(response.status_code, 404)
 
     def test_child_page_url_renders(self):
