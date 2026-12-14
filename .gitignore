@@ -23,6 +23,7 @@ build/
 # Test and tool caches
 .coverage
 coverage.xml
+coverage.json
 htmlcov/
 .pytest_cache/
 .mypy_cache/
